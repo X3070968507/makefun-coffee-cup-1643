@@ -28,8 +28,15 @@ def validate(text: str) -> str:
 
 
 def main() -> None:
+    text = validate(ENTRY.strip())
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    OUTPUT_PATH.write_text(validate(ENTRY), encoding="utf-8")
+    # Write the exact bytes, with no trailing newline added, so the
+    # character count the gate sees is the message length itself.
+    OUTPUT_PATH.write_bytes(text.encode("utf-8"))
+    # Read back and confirm what landed is exactly the validated line.
+    landed = OUTPUT_PATH.read_text(encoding="utf-8")
+    if landed != text:
+        raise RuntimeError(f"output mismatch: wrote {text!r}, read {landed!r}")
 
 
 if __name__ == "__main__":
