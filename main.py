@@ -7,17 +7,29 @@ path the grader reads: /output/entry.txt
 from pathlib import Path
 
 ENTRY = (
-    "It's 3 PM. I've been empty since noon, holding your pens like a "
-    "hostage negotiator. Refill me, or I start telling the printer "
-    "your secrets."
+    "It's 3 PM. Empty since noon, I've been demoted to pen holder. "
+    "Refill me, or I tell the printer every secret you've ever "
+    "muttered into me."
 )
 
 OUTPUT_PATH = Path("/output/entry.txt")
+MAX_CHARS = 160
+
+
+def validate(text: str) -> str:
+    """Enforce the gate: one non-blank line of 1 to 160 characters."""
+    if not text.strip():
+        raise ValueError("entry must not be blank")
+    if "\n" in text or "\r" in text:
+        raise ValueError("entry must be a single line")
+    if len(text) > MAX_CHARS:
+        raise ValueError(f"entry is {len(text)} chars, over {MAX_CHARS}")
+    return text
 
 
 def main() -> None:
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    OUTPUT_PATH.write_text(ENTRY, encoding="utf-8")
+    OUTPUT_PATH.write_text(validate(ENTRY), encoding="utf-8")
 
 
 if __name__ == "__main__":
